@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Son Sinyal</title>
+<meta name="claude:search" content="Son Sinyal (The Last Signal): 1937'de geçen sinematik 3D uçuş ve hikâye oyunu, 1. bölüm. Oyuncu çift motorlu metal bir uçağı uçurur, yakıt doldurur, motor tamir eder ve kararlar verir. Flight simulator, adventure, story game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Son Sinyal"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f13">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head>
+<body data-mode="boot"><script src="qulvaris-intro.js" data-tekrar="her"></script>
+<canvas id="view"></canvas>
+<div id="marks"></div><div id="gate"><b></b><span></span></div>
+<div id="hud"><div><b id="h-spd">0</b><span data-t="mph"></span></div><div><b id="h-alt">0</b><span data-t="ft"></span></div><div><b id="h-hdg">000</b></div><div><b id="h-fu">0</b><span data-t="gal"></span></div></div><div id="warn"></div>
+<div id="obj"><span></span></div><div id="hint"></div>
+<div id="stick"><i></i></div><div id="thr"><i></i><span data-t="kthr"></span></div>
+<div id="btns"><button id="b-gear" data-t="kgear"></button><button id="b-flap" data-t="kflap"></button><button id="b-tank" data-t="ktank"></button><button id="b-mix" data-t="kmix"></button><button id="b-cam" data-t="kcam"></button><button id="b-brake" data-t="kbrake"></button></div>
+<button id="use"></button><button id="start"></button><button id="pz" aria-label="Mola"></button>
+<div id="sub"><b id="who"></b><p id="line"></p></div><div id="tbar"></div><div id="cho"></div>
+<div id="card"></div><div id="toast"></div><div id="saved" data-t="saved"></div>
+<div id="paper"><div class="sheet"><h3></h3><div></div></div></div>
+<div id="map"><canvas></canvas><p></p></div><canvas id="mini"></canvas>
+<div class="scr" id="crash"><h2></h2><p></p><button id="c-again" data-t="again"></button><button id="c-menu" data-t="menu"></button></div>
+<div class="scr" id="end"><h2></h2><ul></ul><button></button></div>
+<div class="scr" id="menu"><h1 data-t="title"></h1><nav><button id="m-cont" data-t="cont"></button><button id="m-new" data-t="newg"></button><button id="m-ch" data-t="chs"></button><button id="m-bk" data-t="book"></button><button id="m-set" data-t="sets"></button></nav><div class="lg"><button>TR</button><button>EN</button><button>DE</button></div><footer><span>© Qulvaris</span><span data-t="rel"></span></footer></div>
+<div class="scr dark" id="ask"><h2 data-t="sure"></h2><button id="a-yes" data-t="yesb"></button><button id="a-no" data-t="back"></button></div>
+<div class="scr dark" id="chap"><header><h2 data-t="chs"></h2><button data-back data-t="back"></button></header><div class="two"><div id="chl"></div><div id="steps"></div></div></div>
+<div class="scr dark" id="book"><header><h2 data-t="book"></h2><button data-back data-t="back"></button></header><div id="bookc"></div></div>
+<div class="scr dark" id="set"><header><h2 data-t="sets"></h2><button data-back data-t="back"></button></header><div id="setl"></div></div>
+<div class="scr dark" id="log"><header><h2 data-t="log"></h2><button data-back data-t="back"></button></header><div id="logc"></div></div>
+<div class="scr half" id="pause"><h2 data-t="pause"></h2><button id="p-res" data-t="res"></button><button id="p-log" data-t="log"></button><button id="p-again" data-t="again"></button><button id="p-bk" data-t="book"></button><button id="p-set" data-t="sets"></button><button id="p-menu" data-t="menu"></button></div>
+<div id="disc"><p></p></div><div id="loading"><span data-t="load"></span><i id="lb"></i></div>
+<div id="rot"><i></i><p data-t="rotate"></p></div>
+<script type="module" src="js/main.js"></script></body></html>
