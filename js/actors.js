@@ -9,7 +9,7 @@ export const POSE={
  cross:{upperarm_l:[['Y',36],['X',-22]],lowerarm_l:[['X',-66],['Z',-62]],upperarm_r:[['Y',-36],['X',-16]],lowerarm_r:[['X',-58],['Z',66]]},
  map:{upperarm_l:[['Y',34],['X',-16]],lowerarm_l:[['X',-70],['Z',-18]],upperarm_r:[['Y',-34],['X',-16]],lowerarm_r:[['X',-70],['Z',18]],head:[['X',16]]},
  point:{upperarm_r:[['Y',-30],['X',-62]],lowerarm_r:[['X',-22]],upperarm_l:[['Y',33]],lowerarm_l:[['X',-12]]},
- wave:{upperarm_r:[['Y',52]],lowerarm_r:[['Y',56]],upperarm_l:[['Y',33]],lowerarm_l:[['X',-12]]},
+ wave:{upperarm_r:[['Y',60]],lowerarm_r:[['Z',-60],['Y',70]],upperarm_l:[['Y',33]],lowerarm_l:[['X',-12]]},
  talk:{upperarm_r:[['Y',-32],['X',-16]],lowerarm_r:[['X',-62],['Z',-10]],upperarm_l:[['Y',33],['X',2]],lowerarm_l:[['X',-16],['Z',-8]]},
  work:{upperarm_r:[['Y',-24],['X',-72]],lowerarm_r:[['X',-32],['Z',12]],upperarm_l:[['Y',24],['X',-66]],lowerarm_l:[['X',-36],['Z',-12]],head:[['X',-12]]},
  sit:{thigh_l:[['X',-82],['Z',4]],thigh_r:[['X',-82],['Z',-4]],calf_l:[['X',66]],calf_r:[['X',66]],upperarm_l:[['Y',34],['X',-34]],upperarm_r:[['Y',-34],['X',-34]],lowerarm_l:[['X',-44],['Z',-14]],lowerarm_r:[['X',-44],['Z',14]]},
@@ -33,7 +33,7 @@ export class Actor{
  head(v=new T.Vector3()){const e=this.b.eye_l||this.b.head;this.g.updateMatrixWorld(true);e.getWorldPosition(v);if(this.b.eye_r){this.b.eye_r.getWorldPosition(v2);v.add(v2).multiplyScalar(.5)}return v}
  remove(){this.g.removeFromParent();const i=all.indexOf(this);if(i>=0)all.splice(i,1)}
  walkTo(x,z,sp=1.5){this.goal={x,z,sp};return new Promise(r=>this.done=r)}
- update(dt,snap){this.t+=dt;const t=this.t,P=POSE[this.pose]||POSE.idle,k=snap?1:1-Math.exp(-dt*7);
+ update(dt,snap){this.t+=dt;if(this.hitT>0)this.hitT-=dt;const t=this.t,P=POSE[this.pose]||POSE.idle,k=snap?1:1-Math.exp(-dt*7);
   if(this.goal){const g=this.goal,dx=g.x-this.g.position.x,dz=g.z-this.g.position.z,d=Math.hypot(dx,dz);if(d<.12){this.goal=null;this.speed=0;const r=this.done;this.done=null;r&&r()}else{const y=Math.atan2(dx,dz);let a=y-this.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));this.g.rotation.y+=a*Math.min(1,dt*5.5);const vs=Math.min(g.sp,.35+d*1.9);this.speed+=(vs-this.speed)*Math.min(1,dt*4);const s=Math.min(d,this.speed*dt);this.g.position.x+=dx/d*s;this.g.position.z+=dz/d*s;this.g.position.y=groundY(this.g.position.x,this.g.position.z)+.06}}
   this.ws=(this.ws||0)+((this.speed>.1?1:0)-(this.ws||0))*(snap?1:Math.min(1,dt*5.5));const w=this.ws*this.ws*(3-2*this.ws);
   // adım boyu hıza bağlı: ayak yerde kaymaz
@@ -50,11 +50,11 @@ export class Actor{
    if(/^(lowerarm|hand)/.test(b)&&this.fa){const L=b.endsWith('_l'),tw=(this.pose=='idle'?1:/^(hips|cross|map|point|wave|talk|work)/.test(this.pose)?0:0)*(L?1:-1);if(tw)q.multiply(q2.setFromAxisAngle(this.fa[L?'l':'r'],tw*(b[0]=='h'?.55:.62)))}
    const ad=(a,r)=>q.premultiply(q2.setFromAxisAngle(AX[a],r));
    switch(b){case'pelvis':if(!sit){ad('Z',(-c*.095*w*(1+rn*.3))+shf*.05);ad('Y',s*.055*w+shf*.045-this.ln*.5*w);ad('X',w*rn*.04)}break;
-    case'spine_01':ad('Y',sw*(1-w)*(sit?.3:1)-(sit?0:s*.045*w+shf*.05));ad('Z',c*.07*w-(sit?0:shf*.03));break;case'spine_02':ad('X',br*1.2+w*(.015+rn*.07));ad('Z',c*.085*w);ad('Y',-this.ln*.4*w);break;case'spine_03':ad('X',br);ad('Z',c*.055*w);if(tk)ad('Z',Math.sin(t*1.9)*.02);break;
+    case'spine_01':if(this.duck)ad('X',.34*this.duck);ad('Y',sw*(1-w)*(sit?.3:1)-(sit?0:s*.045*w+shf*.05));ad('Z',c*.07*w-(sit?0:shf*.03));break;case'spine_02':if(this.duck)ad('X',.30*this.duck);ad('X',br*1.2+w*(.015+rn*.07)-(this.hitT>0?Math.sin(this.hitT/.28*3.14)*.16:0));ad('Z',c*.085*w);ad('Y',-this.ln*.4*w);break;case'spine_03':ad('X',br);ad('Z',c*.055*w);if(tk)ad('Z',Math.sin(t*1.9)*.02);break;
     case'neck_01':ad('X',this.lk[1]*.35-w*(.02+rn*.06));ad('Z',this.lk[0]*.35-c*.06*w);break;case'head':ad('X',this.lk[1]*.5+(tk?Math.sin(t*3.7)*.025+Math.sin(t*2.1)*.02:0));ad('Z',this.lk[0]*.5+Math.sin(t*.37)*.03);ad('Y',Math.sin(t*.8)*.012+(tk?Math.sin(t*1.3)*.03:0));break;
-    case'thigh_l':case'thigh_r':{const L=b=='thigh_l',u=U_+(L?0:.5);if(!sit){ad('Y',(L?1:-1)*.012*w-s*.055*w-shf*.045+(1-w)*shf*-.02);ad('X',-J('h',u)*amp*w-(1-w)*Math.max(0,L?-shf:shf)*.10);ad('Z',(L?1:-1)*(1-w)*.07)}break}
-    case'calf_l':case'calf_r':{const L=b=='calf_l';if(!sit)ad('X',J('k',U_+(L?0:.5))*(.9+.1*amp)*w+(1-w)*(.02+Math.max(0,L?-shf:shf)*.20));break}
-    case'foot_l':case'foot_r':{const L=b=='foot_l';if(!sit)ad('X',-J('a',U_+(L?0:.5))*w-(1-w)*(.02+Math.max(0,L?-shf:shf)*.10));break}
+    case'thigh_l':case'thigh_r':{const L=b=='thigh_l',u=U_+(L?0:.5);if(this.duck)ad('X',-.45*this.duck);if(!sit){ad('Y',(L?1:-1)*.012*w-s*.055*w-shf*.045+(1-w)*shf*-.02);ad('X',-J('h',u)*amp*w-(1-w)*Math.max(0,L?-shf:shf)*.10);ad('Z',(L?1:-1)*(1-w)*.07)}break}
+    case'calf_l':case'calf_r':{const L=b=='calf_l';if(this.duck)ad('X',.80*this.duck);if(!sit)ad('X',J('k',U_+(L?0:.5))*(.9+.1*amp)*w+(1-w)*(.02+Math.max(0,L?-shf:shf)*.20));break}
+    case'foot_l':case'foot_r':{const L=b=='foot_l';if(this.duck)ad('X',-.35*this.duck);if(!sit)ad('X',-J('a',U_+(L?0:.5))*w-(1-w)*(.02+Math.max(0,L?-shf:shf)*.10));break}
     case'upperarm_l':case'upperarm_r':{const L=b=='upperarm_l',q0=Math.sin(this.ph-(L?0:3.14159)-1.25);if(w){ad('X',(-.02+(.30+rn*.34)*-Math.cos(this.ph+(L?0:3.14159)-.25)*-1)*w);ad('Y',(L?1:-1)*.05*w)}ad('X',br*(1-w)+(b=='upperarm_r'&&this.pose=='work'?Math.sin(t*5)*.06:0));break}
     case'lowerarm_l':case'lowerarm_r':{const L=b=='lowerarm_l',fw=.5-.5*Math.cos(this.ph+(L?0:3.14159)-.55);if(w)ad('X',(.16-.30*fw-rn*(.95+.25*fw))*w);if(!L){if(tk&&this.pose=='talk')ad('X',Math.sin(t*2.6)*.16);if(this.pose=='wave')ad('Y',Math.sin(t*7)*.28)}break}
     case'hand_l':case'hand_r':if(w)ad('X',-.10*Math.sin(this.ph+(b=='hand_l'?0:3.14159)-1.)*w);break}
@@ -63,7 +63,7 @@ export class Actor{
    if(!sit){ // kalça, basan ayağa göre yükselip alçalır
     if(snap)this.g.updateMatrixWorld(true);
     const lat=-s*.022*w*(1-rn*.5)+shf*.028;v1.set(lat,0,0).applyQuaternion(iq);p.position.add(v1);p.updateMatrixWorld(true);const gy=this.g.matrixWorld.elements[13],ft=n=>this.b[n]?this.b[n].getWorldPosition(v2).y-gy:9;
-    const low=Math.min(ft('foot_l')-this.an,ft('ball_l')-this.bn,ft('foot_r')-this.an,ft('ball_r')-this.bn);const fl=rn*w*.045*Math.max(0,Math.sin(this.ph*2-2.2));const want=-low+fl;this.up=snap||this.up==null?want:this.up+(want-this.up)*Math.min(1,dt*30);up+=Math.max(-.16,Math.min(.07,this.up))}
+    const low=Math.min(ft('foot_l')-this.an,ft('ball_l')-this.bn,ft('foot_r')-this.an,ft('ball_r')-this.bn);const fl=rn*w*.045*Math.max(0,Math.sin(this.ph*2-2.2));const want=-low+fl;this.up=snap||this.up==null?want:this.up+(want-this.up)*Math.min(1,dt*30);up+=Math.max(-.16-(this.duck||0)*.2,Math.min(.07,this.up))}
    v1.set(0,up,0).applyQuaternion(q2.copy(this.P.pelvis).invert());p.position.add(v1)}
   for(const e of['eye_l','eye_r'])this.set(e,q1.copy(this.cur.head).premultiply(this.cur.neck_01).identity().setFromAxisAngle(AX.Z,Math.max(-.35,Math.min(.35,(ly-this.lk[0])+Math.sin(t*.9)*.02+this.lk[0]*.12))));
   // yüz

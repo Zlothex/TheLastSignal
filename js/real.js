@@ -34,7 +34,7 @@ function hook(m,key,o){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U(),o.u||{
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize(normal+(viewMatrix*vec4(bn,0.)).xyz);')
    .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+(o.l||''))};m.customProgramCacheKey=()=>'real'+key;return m}
 // ---- arazi ----
-export function terrainMat(id,ct){const des=id=='tuc',V=x=>Number(x).toFixed(1);
+export function terrainMat(id,ct,lo={}){const des=id=='tuc'||lo.dry,V=x=>Number(x).toFixed(1);
   return hook(new T.MeshStandardMaterial({vertexColors:true,roughness:.97,metalness:0}),'ter'+id,{u:csU(),fp:CS,c:`
   vec2 p=vW.xz;float nr=exp(-cd*.014),md=exp(-cd*.0014),slp=1.-vWN.y;
   vec4 t0=gs(p*.43),t1=gs(p*.047),t2=texture2D(gA,rt(p)*.0083),t3=texture2D(gA,p*.00121),t4=texture2D(gA,rt(p)*.00047);
@@ -45,7 +45,10 @@ export function terrainMat(id,ct){const des=id=='tuc',V=x=>Number(x).toFixed(1);
   float rk=smoothstep(.10,.30,slp+(t2.b-.5)*.22+(t1.b-.5)*.10);float bd=texture2D(gA,vec2(vW.y*.0065+t2.a*.05,.37)).b;
   c=mix(c,${des?'mix(vec3(.24,.135,.085),vec3(.40,.25,.16),bd)':'mix(vec3(.13,.115,.08),vec3(.25,.215,.15),bd)'}*(.75+.55*t1.b),rk*.85);
   float peb=texture2D(gK,p*.37).b;c=mix(c,c*${des?'1.35':'.8'}+.02,peb*nr*${des?'.7':'.25'});
-  ${des?'':`vec2 fp=mat2(.94,.34,-.34,.94)*p/vec2(310.,190.);vec2 fi=floor(fp),ff=abs(fract(fp)-.5);float fh=fract(sin(dot(fi,vec2(12.98,78.23)))*43758.5);
+  ${lo.cut||''}${lo.canopy?`{float cn=${lo.canopy};if(cn>.01){vec2 q=p/13.,qi=floor(q),qf=q-qi;float b1=9.,id=0.;vec2 dv=vec2(0.);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 o=vec2(float(i),float(j)),k=qi+o,h2=fract(sin(vec2(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3))))*43758.5);vec2 d=o+h2*.8+.1-qf;float e=dot(d,d)/(.55+.75*h2.x);if(e<b1){b1=e;id=h2.y;dv=d;}}
+  float far=smoothstep(900.,4200.,cd),dm=clamp(1.-b1*1.25,0.,1.),lf=(t0.b-.5)*1.6*md+(t1.b-.5)*.8;vec3 j=mix(vec3(.030,.070,.016),vec3(.085,.130,.030),id);j=mix(j,vec3(.13,.145,.045),step(.90,id)*.7);
+  float sd=mix(.10+1.25*pow(dm,.55)*(1.-.55*dot(normalize(dv+1e-4),uSun.xz)*sqrt(min(b1,1.))),.78,far);c=mix(c,j*sd*(1.+lf)*(1.+mac*.5),cn);}}`:''}
+  ${des||lo.nofield?'':`vec2 fp=mat2(.94,.34,-.34,.94)*p/vec2(310.,190.);vec2 fi=floor(fp),ff=abs(fract(fp)-.5);float fh=fract(sin(dot(fi,vec2(12.98,78.23)))*43758.5);
   float fm=smoothstep(.48,.53,t4.a+.12*(fh-.5))*smoothstep(1.2,2.2,vW.y)*(1.-smoothstep(25.,60.,vW.y))*smoothstep(620.,900.,length(p*vec2(.8,1.6)));
   vec3 fc=fh<.3?vec3(.23,.185,.085):fh<.55?vec3(.085,.125,.04):fh<.8?vec3(.15,.11,.07):vec3(.17,.175,.07);fc*=.8+.4*t1.b+(t2.a-.5)*.5;fc*=1.+.20*sin(fp.y*150.)*exp(-cd*.0016);
   float hg=smoothstep(.484,.492,max(ff.x,ff.y)+(t1.b-.5)*.010);c=mix(c,mix(fc,vec3(.035,.055,.02),hg),fm*.88);`}

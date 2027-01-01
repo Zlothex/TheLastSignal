@@ -15,7 +15,7 @@ function material(name,src,skinned){const k=name+(skinned?'s':'')+(src.vertexCol
   const S=(o,d)=>{const m=new T.MeshStandardMaterial({vertexColors:src.vertexColors,color:src.color.clone(),roughness:src.roughness,metalness:src.metalness,...o});m.name=name;if(name[0]=='P')m.side=2;if(d)E.detail(m,d);return m};let m;
   const phys=o=>{const q=new T.MeshPhysicalMaterial({vertexColors:src.vertexColors,color:src.color.clone(),roughness:src.roughness,metalness:src.metalness,...o});q.name=name;if(name[0]=='P')q.side=2;return q};
   if(name[0]=='P')switch(n){
-    case'Alu':m=S({color:0xd9d6d1,metalness:1,roughness:1.25,map:null,normalMap:A.skinN,normalScale:new T.Vector2(.8,.8),roughnessMap:A.skinO,envMapIntensity:1.0});m.onBeforeCompile=s=>{s.uniforms.texN={value:E.texN};s.uniforms.wM=E.WIN;s.vertexShader="varying vec3 vO;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n vO=position;");s.fragmentShader="varying vec3 vO;uniform highp sampler3D texN;"+E.winGLSL+"\n"+s.fragmentShader.replace("void main() {","void main() {\n winCut(vO);");s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','vec4 orm=texture2D(roughnessMap,vRoughnessMapUv);float roughnessFactor=clamp(roughness*orm.g,.1,1.);diffuseColor.rgb*=.30+.75*orm.r;float n1=texture(texN,vO*.35).a,n2=texture(texN,vO*vec3(.5,2.2,2.2)).a;vec3 pc=floor(vO*vec3(1.25,1.9,1.1)+.5);float ph=fract(sin(dot(pc,vec3(12.9,78.2,37.7)))*43758.5);diffuseColor.rgb*=.86+.20*ph;roughnessFactor=clamp(roughnessFactor+(ph-.5)*.10+(n1-.5)*.22,.12,1.);float zz=abs(abs(vO.z)-2.5),st=smoothstep(.62,.05,zz+(n2-.5)*.5)*smoothstep(2.3,1.4,vO.x)*smoothstep(-2.2,.9,vO.x);float dr=smoothstep(.62,.85,n2)*.35+st*.72;diffuseColor.rgb*=mix(vec3(1.),vec3(.23,.20,.17),dr);roughnessFactor=mix(roughnessFactor,.75,dr*.6);').replace('#include <opaque_fragment>','outgoingLight=mix(vec3(dot(outgoingLight,vec3(.32,.5,.18))),outgoingLight,.42);\n#include <opaque_fragment>')};break;
+    case'Alu':m=S({color:0xd9d6d1,metalness:1,roughness:1.25,map:null,normalMap:A.skinN,normalScale:new T.Vector2(.8,.8),roughnessMap:A.skinO,envMapIntensity:1.0});m.onBeforeCompile=s=>{s.uniforms.texN={value:E.texN};s.uniforms.wM=E.WIN;s.vertexShader="varying vec3 vO;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n vO=position;");s.fragmentShader="varying vec3 vO;uniform highp sampler3D texN;"+E.winGLSL+"\n"+s.fragmentShader.replace("void main() {","void main() {\n winCut(vO);");s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','vec4 orm=texture2D(roughnessMap,vRoughnessMapUv);float roughnessFactor=clamp(roughness*orm.g,.1,1.);diffuseColor.rgb*=.30+.75*orm.r;float n1=texture(texN,vO*.35).a,n2=texture(texN,vO*vec3(.5,2.2,2.2)).a;vec3 pc=floor(vO*vec3(1.25,1.9,1.1)+.5);float ph=fract(sin(dot(pc,vec3(12.9,78.2,37.7)))*43758.5);diffuseColor.rgb*=.86+.20*ph;roughnessFactor=clamp(roughnessFactor+(ph-.5)*.10+(n1-.5)*.22,.12,1.);float zz=abs(abs(vO.z)-2.5),st=smoothstep(.62,.05,zz+(n2-.5)*.5)*smoothstep(2.3,1.4,vO.x)*smoothstep(-2.2,.9,vO.x);float dr=smoothstep(.62,.85,n2)*.35+st*.72;diffuseColor.rgb*=mix(vec3(1.),vec3(.23,.20,.17),dr);roughnessFactor=mix(roughnessFactor,.75,dr*.6);').replace('#include <opaque_fragment>','outgoingLight=mix(vec3(dot(outgoingLight,vec3(.32,.5,.18))),outgoingLight,.42);float ll=dot(outgoingLight,vec3(.3,.6,.1));if(ll>.55)outgoingLight*=(.55+(ll-.55)/(1.+(ll-.55)*1.15))/ll;\n#include <opaque_fragment>')};break;
     case'Trim':m=phys({clearcoat:.7,clearcoatRoughness:.15,roughness:.4,normalMap:A.skinN,normalScale:new T.Vector2(.3,.3)});break;
     case'Glass':m=phys({color:0x11181a,roughness:.03,metalness:0,clearcoat:1,envMapIntensity:1.15,transparent:true,depthWrite:false});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float fz=1.-abs(dot(normalize(normal),normalize(vViewPosition)));diffuseColor.a=clamp(.10+.75*fz*fz*fz*fz+dot(outgoingLight,vec3(.12,.2,.06)),0.,.9);outgoingLight*=1.5;\n#include <opaque_fragment>')};break;
     case'glass':m=phys({color:0x0a0f12,roughness:.04,metalness:0,clearcoat:1,envMapIntensity:1.4});break;
@@ -51,6 +51,8 @@ function prep(g,who){g.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveSh
   if(/glass|Glass|hair|Nav|LL/.test(nm))o.castShadow=false;if(o.isSkinnedMesh)o.frustumCulled=false});return g}
 export async function load(list,cb){let d=0;const all=list.length+2;A.skinN=await tex('assets/skin_n.jpg');cb&&cb(++d/all);A.skinO=await tex('assets/skin_orm.jpg');cb&&cb(++d/all);
   for(const n of list){if(!A[n]){if(n=='gauges')A[n]=await(await fetch('assets/gauges.json')).json();else if(n=='land')A[n]=await(await fetch('assets/land.json')).json();else{const g=await gl('assets/'+n+'.glb');A[n]=prep(g.scene,IR[n]?n:null)}}cb&&cb(++d/all)}}
+// aynı modelden başka insan: kumaş, ten, saç, boy ve eşya değişir
+export function vary(base,name,o){const g=skClone(A[base]),drop=[];g.traverse(m=>{if(!m.isMesh)return;const n=m.material.name.slice(2);if(o.hide&&o.hide.some(h=>n.startsWith(h))){drop.push(m);return}const c=o.col[n];if(c){const q=m.material.clone();q.onBeforeCompile=m.material.onBeforeCompile;q.customProgramCacheKey=m.material.customProgramCacheKey;if(Array.isArray(c))q.color.setRGB(...c);else q.color.set(c);if(o.rough&&o.rough[n]!=null){q.roughness=o.rough[n];if(q.clearcoat)q.clearcoat=0}m.material=q}});drop.forEach(m=>m.removeFromParent());if(o.s)g.scale.setScalar(o.s);if(o.extra)o.extra(g,T);A[name]=g}
 export function actor(n){return skClone(A[n])}
 // prop kopyası: props.glb içinden grup
 const pcache={};export function group(n){if(!pcache[n])A.props.traverse(o=>{if(o.name=='G_'+n)pcache[n]=o});return pcache[n]}
@@ -74,13 +76,13 @@ export const LOC={
 export let cur=null,root=null,sea=null;
 export const colliders=[];
 const axis=(n,near,far)=>{const a=[];for(let i=0;i<=n;i++){const u=i/n*2-1;a.push(Math.sign(u)*(Math.abs(u)*near+Math.pow(Math.abs(u),4.2)*(far-near)))}return a};
-const CITY={oak:[1100,4330,-2170,2170,95,82,1128,41],tuc:[1650,3650,-1250,1150,120,120,1650,0],mia:[960,2850,-1800,1800,88,80,980,40]};
+export const CITY={oak:[1100,4330,-2170,2170,95,82,1128,41],tuc:[1650,3650,-1250,1150,120,120,1650,0],mia:[960,2850,-1800,1800,88,80,980,40]};
 function terrain(loc){const ct=CITY[loc.id];const n=E.mobile?300:380,ax=axis(n,2600,26000),N=n+1,P=new Float32Array(N*N*3),C=new Float32Array(N*N*3),H=new Float32Array(N*N);
   for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){H[k]=loc.h(ax[i],ax[j])}
   for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){const x=ax[i],z=ax[j],i1=Math.min(i+1,n),j1=Math.min(j+1,n),sx=(H[j*N+i1]-H[k])/((ax[i1]-x)||1),sz=(H[j1*N+i]-H[k])/((ax[j1]-z)||1);P[k*3]=x;P[k*3+1]=H[k]-(Math.abs(x)<470&&Math.abs(z)<25?.12:0);P[k*3+2]=z;const c=loc.c(x,z,H[k],Math.hypot(sx,sz));C[k*3]=c[0];C[k*3+1]=c[1];C[k*3+2]=c[2]}
   const I=new Uint32Array(n*n*6);let q=0;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*N+i;I[q++]=a;I[q++]=a+N;I[q++]=a+1;I[q++]=a+1;I[q++]=a+N;I[q++]=a+N+1}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setIndex(new T.BufferAttribute(I,1));g.computeVertexNormals();
-  const m=RL.terrainMat(loc.id,ct);
+  const m=RL.terrainMat(loc.id,ct,loc);
   const me=new T.Mesh(g,m);me.receiveShadow=true;me.frustumCulled=false;return me}
 export function groundY(x,z){if(!cur)return 0;const h=cur.h(x,z);return cur.sea!=null?Math.max(h,cur.sea):h}
 export function overWater(x,z){return cur.sea!=null&&cur.h(x,z)<cur.sea-.2}
@@ -92,11 +94,11 @@ const SKG='(abs(p.y)-22.2)*((abs(p.x)<95.&&p.y<-50.8&&p.y>-113.)||(abs(p.x-80.)<
 export function build(id){ // durağı kur
   if(root){E.scene.remove(root);root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.own)o.geometry.dispose()})}
   cur=LOC[id];cur.id=id;root=new T.Group();E.scene.add(root);colliders.length=0;const Y=cur.ground,r=E.rng(id.charCodeAt(0)*31);
-  group('bush').traverse(o=>{if(o.isMesh){const q=id=='tuc'?[.17,.165,.10]:[.07,.13,.03];o.material.color.setRGB(...q);o.material.emissive.setRGB(...q)}});const t=terrain(cur);t.userData.own=1;root.add(t);
-  sea=null;if(cur.sea!=null){sea=E.makeSea(cur.sea,id=='mia'?{deep:[.008,.075,.085],shal:[.05,.24,.22],wave:.8}:{deep:[.012,.035,.045],shal:[.03,.075,.075],wave:.75});root.add(sea)}
-  const pv=id=='tuc'?'top':'bet',wt=id=='tuc'?0:id=='mia'?.5:.8;
-  root.add(strip(940,46,0,0,Y+.05,RL.paveMat(id=='tuc'?'top':'asf',[0,0,470,23],wt*.6)));root.add(strip(190,62,0,-82,Y+.06,RL.paveMat(pv,[0,-82,95,31],wt)));root.add(strip(22,46,80,-38,Y+.055,RL.paveMat(pv,[80,-38,11,23],wt)));
-  const wm=RL.paintMat();const mk=[];for(const s of[-1,1])for(let i=-3;i<=3;i++)if(i)mk.push([s*448,i*5.2,24,1.8]);if(id!='tuc')for(let x=-400;x<=400;x+=50)mk.push([x,0,22,.7]);
+  group('bush').traverse(o=>{if(o.isMesh){const q=cur.bush||(id=='tuc'?[.17,.165,.10]:[.07,.13,.03]);o.material.color.setRGB(...q);o.material.emissive.setRGB(...q)}});const t=terrain(cur);t.userData.own=1;root.add(t);
+  sea=null;if(cur.sea!=null){sea=E.makeSea(cur.sea,cur.seaC?cur.seaC:id=='mia'?{deep:[.008,.075,.085],shal:[.05,.24,.22],wave:.8}:{deep:[.012,.035,.045],shal:[.03,.075,.075],wave:.75});root.add(sea)}
+  const pv=cur.pave?cur.pave[1]:id=='tuc'?'top':'bet',wt=cur.wet??(id=='tuc'?0:id=='mia'?.5:.8),RW=cur.rw||470;
+  root.add(strip(RW*2,46,0,0,Y+.05,RL.paveMat(cur.pave?cur.pave[0]:id=='tuc'?'top':'asf',[0,0,RW,23],wt*.6)));root.add(strip(190,62,0,-82,Y+.06,RL.paveMat(pv,[0,-82,95,31],wt)));root.add(strip(22,46,80,-38,Y+.055,RL.paveMat(pv,[80,-38,11,23],wt)));
+  const wm=RL.paintMat();const mk=[];for(const s of[-1,1])for(let i=-3;i<=3;i++)if(i)mk.push([s*(RW-22),i*5.2,24,1.8]);if(id!='tuc'&&!cur.noline)for(let x=-RW+70;x<=RW-70;x+=50)mk.push([x,0,22,.7]);
   const mg=new T.PlaneGeometry(1,1);mg.rotateX(-Math.PI/2);const mi=new T.InstancedMesh(mg,wm,mk.length);mk.forEach((m,i)=>mi.setMatrixAt(i,new T.Matrix4().makeScale(m[2],1,m[3]).setPosition(m[0],Y+.09,m[1])));mi.frustumCulled=false;mi.receiveShadow=true;root.add(mi);
   const add=(n,x,z,ry=0,s=1,col)=>{const o=prop(n,x,Y+.06,z,ry,s);root.add(o);if(col)colliders.push({x,z,r:col});return o},bx=(x,z,w,d)=>colliders.push({x,z,w,d});
   const free=(x,z)=>!(Math.abs(x)<520&&z>-165&&z<60);
@@ -104,7 +106,7 @@ export function build(id){ // durağı kur
   if(id=='oak'){add('hangar',-46,-118);bx(-46,-135,31,35);add('hangar',-84,-118);bx(-84,-135,31,35);add('term_oak',16,-116);bx(16,-121,27,11)}
   if(id=='tuc'){add('hangar',-46,-118);bx(-46,-135,31,35);add('term_tuc',12,-116);bx(12,-121,21,11)}
   if(id=='mia'){add('hangar',-52,-118);bx(-52,-135,31,35);add('hangar',-90,-118);bx(-90,-135,31,35);add('term_mia',14,-117);bx(14,-123,31,12)}
-  add('sedan',38,-108,.5);bx(38,-108,4.6,3);add('sedan',45,-107,.5);bx(45,-107,4.6,3);
+  if(!cur.make){add('sedan',38,-108,.5);bx(38,-108,4.6,3);add('sedan',45,-107,.5);bx(45,-107,4.6,3)}
   const so=add('sock',60,-58);const sc=prop('sockcone',60,Y+6.2,-58,-.5);root.add(sc);cur.sock=sc;
   // bitki ve evler
   const near=[],far=[],hs=[[],[],[]],gr=[];
@@ -115,7 +117,7 @@ export function build(id){ // durağı kur
     for(const s of[-1,1])for(let k=0;k*16+16<C_[4]-4;k++){const x=x0+k*16+8+(r()-.5)*2,z=z0+C_[5]/2+s*(C_[5]/2-15-r()*3),h=cur.h(x,z);if(h<1.6||h>58||r()>dens)continue;const kk=r()*3|0,sc=.82+r()*.22;hs[kk].push([x,h-.05,z,(s>0?0:Math.PI)+(r()-.5)*.03,sc,.95+r()*.15]);sh.push([x,h,z,5.2*sc,(kk==1?7.2:4.4)*sc,1]);
      if(id!='tuc'&&r()<.62){const tx=x+(r()-.5)*12,tz=z-s*(11+r()*7),q=.7+r()*.9;tf.push([tx,cur.h(tx,tz)-.2,tz,r()*6.28,q])}if(r()<(id=='tuc'?.10:.20)){const tx=x+(r()-.5)*6,tz=z0+C_[5]/2+s*(C_[5]/2-5.1),q=.6+r()*.5;tf.push([tx,cur.h(tx,tz)-.1,tz,r()*6.28,q])}}}}
   const ringed=(x,z)=>!(x>C_[0]-40&&x<C_[1]+40&&z>C_[2]-40&&z<C_[3]+40);
-  const TC=id=='oak'?[[.075,.095,.035],[.06,.085,.04],[.105,.11,.045],[.05,.07,.032]]:id=='mia'?[[.055,.10,.03],[.075,.125,.035],[.045,.08,.03]]:[[.14,.15,.075],[.12,.125,.06]];
+  const TC=cur.tc?cur.tc:id=='oak'?[[.075,.095,.035],[.06,.085,.04],[.105,.11,.045],[.05,.07,.032]]:id=='mia'?[[.055,.10,.03],[.075,.125,.035],[.045,.08,.03]]:[[.14,.15,.075],[.12,.125,.06]];
   const gok=(x,z)=>Math.abs(z)>24&&!(Math.abs(x)<97&&z<-50&&z>-115)&&!(Math.abs(x-80)<12&&z<-14&&z>-62);
   if(id=='oak'){scat(1500*far_,2600,2200,(x,z)=>{if(free(x,z)&&ringed(x,z)&&cur.h(x,z)>1.5&&fbm(x*.004,z*.004,4)>.54)tf.push([x,cur.h(x,z)-.15,z,r()*6.28,.7+r()*.9])});scat(15000*far_,8500,8500,(x,z)=>{const h=cur.h(x,z);if(free(x,z)&&ringed(x,z)&&h>1.5&&fbm(x*.0021+5,z*.0021,5)>.535)tf.push([x,h-.3,z,r()*6.28,.9+r()*1.2])});
     for(const[x,z]of[[-118,-122],[-126,-131],[-112,-140],[40,-131],[47,-136],[56,-129],[70,-139],[88,-132],[99,-124],[112,-137],[-22,-150],[-8,-146],[6,-149],[131,-128],[-140,-120],[-155,-136]])tn.push([x,Y-.1,z,r()*6.28,1+r()*.55]);
@@ -126,8 +128,9 @@ export function build(id){ // durağı kur
   if(id=='mia'){const p2=[];scat(430,3000,2500,(x,z)=>{const h=cur.h(x,z);if(free(x,z)&&h>1.2)(r()<.5?near:p2).push([x,h-.1,z,r()*6.28,.9+r()*.6])});for(let i=-4;i<=4;i++){if(Math.abs(i)>.5)near.push([14+i*6.5,Y,-111,r()*6,1])}instanced('palm1',near,root,true);instanced('palm2',p2,root,false);near.concat(p2).forEach(p=>sh.push([p[0],p[1]+.1,p[2],2.1*p[4],8*p[4]]));
     scat(15000*far_,7000,6500,(x,z)=>{const h=cur.h(x,z);if(free(x,z)&&ringed(x,z)&&h>1.4&&x<3000&&fbm(x*.003+2,z*.003,5)>.52)tf.push([x,h-.35,z,r()*6.28,.7+r()*1.0])});for(const[x,z]of[[-120,-126],[-131,-135],[44,-134],[60,-128],[72,-137],[92,-130],[-24,-148],[112,-126]])tn.push([x,Y-.1,z,r()*6.28,.9+r()*.5]);
     scat(E.mobile?6000:9000,170,75,(x,z)=>{z-=35;if(gok(x,z))gr.push([x,Y,z,r()*6.28,1+r()*1.1,.8+r()*.7])});root.add(grass(gr,k=>k<.5?[.13,.19,.055]:[.09,.145,.04]));RL.nearGrass(Y,[[.085,.145,.035],[.17,.19,.07]],root,SKG,E.mobile?7000:16000);RL.birds(14,[40,Y,-40],root,{r:34,h:17,c:[.62,.62,.62]})}
+  if(cur.make)cur.make({add,bx,scat,free,ringed,tf,tn,near,sh,hs,gr,gok,instanced,grass,RL,E,T,Y,r,root,colliders,cur,far_,SKG,prop});
   RL.trees(tn,90,TC,root,true);RL.trees(tf,18,TC,root,false);for(const p of tf)sh.push([p[0],p[1]+.2,p[2],2.3*p[4],5.2*p[4]]);for(const p of tn)sh.push([p[0],p[1]+.1,p[2],2.4*p[4],5.6*p[4]]);
-  for(const c of colliders)if(c.w&&c.w>8)sh.push([c.x,Y+.02,c.z,c.w>28&&c.d>20?16:c.d*.62,c.d>20?8.5:5.5,1]);else if(c.w)sh.push([c.x,Y+.02,c.z,1.7,1.3,1]);
+  for(const c of colliders)if(c.ns)continue;else if(c.w&&c.w>8)sh.push([c.x,Y+.02,c.z,c.w>28&&c.d>20?16:c.d*.62,c.d>20?8.5:5.5,1]);else if(c.w)sh.push([c.x,Y+.02,c.z,1.7,1.3,1]);
   RL.shades(sh,(x,z)=>cur.h(x,z),root);
   hs.forEach((l,i)=>RL.houses(l,i,id,root));root.updateMatrixWorld(true);return cur}
 // ışık ön ayarları

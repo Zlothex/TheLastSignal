@@ -62,9 +62,10 @@ body[data-mode=fly] #thr,body[data-mode=fly] #stick{display:block}@media(pointer
 @media(prefers-reduced-motion:reduce){#rot i{animation:none;transform:rotate(-90deg)}}
 @media(pointer:fine){body[data-mode=fly][data-cam=cockpit] #btns{display:none}body[data-mode=fly][data-cam=cockpit] #thr{opacity:.55;height:26vh}body[data-mode=fly][data-cam=cockpit] #hud{opacity:0!important}}@media(pointer:coarse){body[data-cam=cockpit] #btns,body[data-cam=cockpit] #thr,body[data-cam=cockpit] #stick{opacity:.72}}
 
+#start.now{background:#7fc46a;transform:translateX(-50%) scale(1.08)}#end .nx{background:var(--go);color:#17130b}#chl button.sel{outline:2px solid var(--go)}
 </style>
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","./js/actors.js":"./js/actors.js?v=2","./js/audio.js":"./js/audio.js?v=2","./js/book.js":"./js/book.js?v=2","./js/ch1.js":"./js/ch1.js?v=2","./js/cockpit.js":"./js/cockpit.js?v=2","./js/engine.js":"./js/engine.js?v=2","./js/extra.js":"./js/extra.js?v=2","./js/flight.js":"./js/flight.js?v=2","./js/game.js":"./js/game.js?v=2","./js/i18n.js":"./js/i18n.js?v=2","./js/input.js":"./js/input.js?v=2","./js/map.js":"./js/map.js?v=2","./js/mini.js":"./js/mini.js?v=2","./js/real.js":"./js/real.js?v=2","./js/world.js":"./js/world.js?v=2"}}</script></head>
-<body data-mode="boot"><script src="qulvaris-intro.js?v=2" data-tekrar="her"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","./js/actors.js":"./js/actors.js?v=5","./js/audio.js":"./js/audio.js?v=5","./js/board.js":"./js/board.js?v=5","./js/book.js":"./js/book.js?v=5","./js/ch1.js":"./js/ch1.js?v=5","./js/ch2.js":"./js/ch2.js?v=5","./js/ch2world.js":"./js/ch2world.js?v=5","./js/cockpit.js":"./js/cockpit.js?v=5","./js/engine.js":"./js/engine.js?v=5","./js/extra.js":"./js/extra.js?v=5","./js/flight.js":"./js/flight.js?v=5","./js/game.js":"./js/game.js?v=5","./js/i18n.js":"./js/i18n.js?v=5","./js/input.js":"./js/input.js?v=5","./js/map.js":"./js/map.js?v=5","./js/mini.js":"./js/mini.js?v=5","./js/real.js":"./js/real.js?v=5","./js/world.js":"./js/world.js?v=5"}}</script></head>
+<body data-mode="boot"><script src="qulvaris-intro.js?v=5" data-tekrar="her"></script>
 <canvas id="view"></canvas>
 <div id="marks"></div><div id="gate"><b></b><span></span></div>
 <div id="hud"><div><b id="h-spd">0</b><span data-t="mph"></span></div><div><b id="h-alt">0</b><span data-t="ft"></span></div><div><b id="h-hdg">000</b></div><div><b id="h-fu">0</b><span data-t="gal"></span></div></div><div id="warn"></div>
@@ -87,4 +88,4 @@ body[data-mode=fly] #thr,body[data-mode=fly] #stick{display:block}@media(pointer
 <div class="scr half" id="pause"><h2 data-t="pause"></h2><button id="p-res" data-t="res"></button><button id="p-log" data-t="log"></button><button id="p-again" data-t="again"></button><button id="p-bk" data-t="book"></button><button id="p-set" data-t="sets"></button><button id="p-menu" data-t="menu"></button></div>
 <div id="disc"><p></p></div><div id="loading"><span data-t="load"></span><i id="lb"></i></div>
 <div id="rot"><i></i><p data-t="rotate"></p></div>
-<script type="module" src="js/main.js?v=2"></script></body></html>
+<script type="module" src="js/main.js?v=5"></script></body></html>

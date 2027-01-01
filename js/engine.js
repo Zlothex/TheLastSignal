@@ -58,7 +58,7 @@ export function detail(m,o){ // s: ölçek, b: kabartma, a: renk oynaması, r: p
     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n vec3 dg=dn.rgb*2.-1.;if(dS2>0.)dg+=(texture(texN,vDP*dS2).rgb*2.-1.)*.7;normal=normalize(normal-normalMatrix*dg*dB*faceDirection);')};
   m.customProgramCacheKey=()=>'d'+(o.w?1:0)+(o.glsl||'')+(o.k||'');return m}
 // pencere boşlukları: cam üçgenleri (x, açı) düzlemine açılır, sac ve kaplama orada kesilir
-export const WIN={value:null};export const winGLSL=`uniform sampler2D wM;void winCut(vec3 p){if(abs(p.z)<.95&&p.y>.08&&p.x>-1.7&&p.x<4.1){if(texture2D(wM,vec2((p.x+1.7)/5.8,atan(p.y-.1,p.z)/3.14159265)).r>.5)discard;}}`;
+export const WIN={value:null};export const winGLSL=`uniform sampler2D wM;void winCut(vec3 p){if(p.z<-.2&&p.z>-.95&&p.x<-1.5){vec2 q=abs(p.xy-vec2(-2.07,0.))-vec2(.36,.61)+.09;if(length(max(q,0.))+min(max(q.x,q.y),0.)<.09)discard;}if(abs(p.z)<.95&&p.y>.08&&p.x>-1.7&&p.x<4.1){if(texture2D(wM,vec2((p.x+1.7)/5.8,atan(p.y-.1,p.z)/3.14159265)).r>.5)discard;}}`;
 export function winMask(glass){const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle=g.strokeStyle='#fff';g.lineWidth=2;const p=glass.geometry.attributes.position,I=glass.geometry.index?glass.geometry.index.array:[...Array(p.count).keys()];const q=i=>[(p.getX(i)+1.7)/5.8*W,Math.atan2(p.getY(i)-.1,p.getZ(i))/Math.PI*H];for(let i=0;i<I.length;i+=3){const a=q(I[i]),b=q(I[i+1]),d=q(I[i+2]);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...d);g.closePath();g.fill();g.stroke()}
   const t=new T.DataTexture(new Uint8Array(g.getImageData(0,0,W,H).data.buffer),W,H);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;WIN.value=t}
 export function winDepth(){const m=new T.MeshDepthMaterial({side:2});m.onBeforeCompile=s=>{s.uniforms.wM=WIN;s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWp=position;');s.fragmentShader='varying vec3 vWp;'+winGLSL+'\n'+s.fragmentShader.replace('void main() {','void main() {\n winCut(vWp);')};return m}
@@ -179,6 +179,6 @@ export function makeSea(y=0,o={}){const g=new T.PlaneGeometry(90000,90000,1,1);g
    float fr=.02+.98*pow(1.-max(dot(-V,n),0.),5.);vec3 r=reflect(V,n);r.y=abs(r.y)+.01;r=normalize(r);vec3 R_=skyCol(r);
    float rg=mix(420.,60.,clamp(D/9000.,0.,1.));R_+=uSunC*pow(max(dot(r,uSun),0.),rg)*(2.2+5.*f2);
    vec3 base=mix(deep,shal,.25+.5*c.x*f2+.2*a.y);base*=.35+.9*clamp(uSun.y*2.+.25,0.,1.);
-   float wc=texture(texN,vec3(p*.004,t*.01)).a*texture(texN,vec3(p*.07,t*.05)).a;base+=smoothstep(.46,.56,wc)*f1*.35*wv*(uHor+.1);
+   float wc=texture(texN,vec3(p*.004,t*.01)).a*texture(texN,vec3(p*.07,t*.05)).a;base+=smoothstep(.46,.56,wc)*f1*.35*wv*smoothstep(.3,.6,wv)*(uHor+.1);
    vec3 col=mix(base,R_,clamp(fr*.92,0.,1.));float fg=1.-exp(-D*D*fogD*fogD);vec3 sk=skyCol(normalize(vec3(V.x,.012,V.z)));gl_FragColor=vec4(mix(col,mix(fogC,sk,.8),fg),1.);}`});
   const me=new T.Mesh(g,m);me.position.y=y;me.frustumCulled=false;me.onBeforeRender=()=>{m.uniforms.fogD.value=scene.fog.density;me.position.x=camera.position.x;me.position.z=camera.position.z;me.updateMatrixWorld()};return me}
