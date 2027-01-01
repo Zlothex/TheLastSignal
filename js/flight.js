@@ -3,6 +3,7 @@ import * as T from 'three';
 import * as E from './engine.js';
 import * as W from './world.js';
 import {L_} from './i18n.js';
+import {buildCockpit,innerShell,nameDecal} from './cockpit.js';
 const v=()=>new T.Vector3(),q=()=>new T.Quaternion(),clamp=T.MathUtils.clamp,V1=v(),V2=v(),V3=v(),Q1=q();
 export const KT=.514444,MPH=.44704,FT=.3048;
 export const GEAR=new T.Vector3(1.72,-1.98,0),TAILW=new T.Vector3(-5.75,-.42,0),REST=Math.atan2(1.56,7.47);
@@ -13,17 +14,17 @@ export function resetEng(){S.eng=[eng(),eng()]}
 export const P={};
 export function create(){
   const g=P.g=new T.Group();g.rotation.order='YZX';const m=W.A.plane;P.m=m;g.add(m);E.scene.add(g);const f=n=>{let r;m.traverse(o=>{if(o.name=='G_'+n)r=o});return r};
-  P.shell=f('Shell');P.pl=f('PropL');P.pr=f('PropR');P.gl=f('GearL');P.gr=f('GearR');P.g0=P.gl.position.y;
+  P.shell=f('Shell');P.pl=f('PropL');P.pr=f('PropR');P.gl=f('GearL');P.gr=f('GearR');P.g0=P.gl.position.y;nameDecal(P.shell);P.shell.traverse(o=>{if(o.isMesh&&o.material.name=='P_Glass'){E.winMask(o);o.castShadow=false}});P.shell.traverse(o=>{if(o.isMesh&&o.material.name=='P_Alu')o.customDepthMaterial=E.winDepth()});P.shellIn=innerShell(P.shell);
   const dm=new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{a:{value:0},t:{value:0},c:E.SKY.uHor},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float a,t;uniform vec3 c;void main(){float r=length(u);if(r>1.||r<.1)discard;float an=atan(u.y,u.x);float b=.5+.5*cos(an*3.+t);float s=smoothstep(1.,.96,r)*smoothstep(.1,.25,r);float tip=smoothstep(.91,.94,r)*smoothstep(.99,.97,r);vec3 k=mix(vec3(.05)+c*.30,vec3(.75,.45,.08),tip*.6);gl_FragColor=vec4(k,(.07+.16*b*b*b+tip*.03)*s*a);}`});
   P.disc=[];for(const p of[P.pl,P.pr]){const d=new T.Mesh(new T.CircleGeometry(1.36,48),dm.clone());d.material.uniforms.c=E.SKY.uHor;d.rotation.y=Math.PI/2;d.position.copy(p.position);d.position.x+=.03;p.parent.add(d);d.renderOrder=5;P.disc.push(d)}
   // iniş ışıkları
   m.traverse(o=>{if(o.isMesh&&o.material.name=='P_LL')P.LL=o.material});
   // alev & duman
-  P.fx=[particles(260,0),particles(260,1)];P.fx.forEach(p=>E.scene.add(p));cockpit()}
+  P.fx=[particles(260,0),particles(260,1),particles(320,2)];P.fx.forEach(p=>E.scene.add(p));cockpit()}
 function particles(n,kind){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('d',new T.BufferAttribute(new Float32Array(n*3),3));
   const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:kind?T.NormalBlending:T.AdditiveBlending,uniforms:{texN:{value:E.texN},h:{value:900},t:E.SKY.uTime,lit:E.SKY.uHor},vertexShader:'attribute vec3 d;varying vec3 k;uniform float h;void main(){k=d;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=d.y>0.?h*d.y/-p.z:0.;}',
    fragmentShader:`varying vec3 k;uniform highp sampler3D texN;uniform float t;uniform vec3 lit;void main(){vec2 p=gl_PointCoord-.5;float r=length(p)*2.;float n=texture(texN,vec3(p*.55+k.z,k.x*.5+k.z)).a;float a=smoothstep(1.,.15,r+(n-.5)*1.3);if(a<.01)discard;
-   ${kind?'vec3 c=mix(vec3(.02,.018,.016),vec3(.14)+lit*.18,k.x)*(.6+n);gl_FragColor=vec4(c,a*.55*(1.-k.x)*smoothstep(0.,.08,k.x));':'vec3 c=mix(vec3(5.,2.6,.7),vec3(2.2,.35,.03),k.x+(1.-a)*.5);gl_FragColor=vec4(c*a*(1.-k.x)*1.1,1.);'}}`});
+   ${kind==2?'vec3 c=lit*mix(vec3(.62,.56,.48),vec3(.72),step(.5,0.))*(.55+.7*n);gl_FragColor=vec4(c,a*.34*(1.-k.x)*(1.-k.x)*smoothstep(0.,.05,k.x));':kind?'vec3 c=mix(vec3(.02,.018,.016),vec3(.14)+lit*.18,k.x)*(.6+n);gl_FragColor=vec4(c,a*.55*(1.-k.x)*smoothstep(0.,.08,k.x));':'vec3 c=mix(vec3(5.,2.6,.7),vec3(2.2,.35,.03),k.x+(1.-a)*.5);gl_FragColor=vec4(c*a*(1.-k.x)*1.1,1.);'}}`});
   const o=new T.Points(g,m);o.frustumCulled=false;o.renderOrder=8+kind;o.userData={n,i:0,p:[...Array(n)].map(()=>({a:9,l:1,s:1,v:v(),z:Math.random()}))};return o}
 export function emit(kind,pos,vel,size,life){const o=P.fx[kind],u=o.userData,i=u.i=(u.i+1)%u.n,p=u.p[i];p.a=0;p.l=life;p.s=size;p.v.copy(vel);p.k=kind;o.geometry.attributes.position.setXYZ(i,pos.x,pos.y,pos.z)}
 export function fx(dt){for(const o of P.fx){const u=o.userData,A=o.geometry.attributes.position,D=o.geometry.attributes.d;let any=0;for(let i=0;i<u.n;i++){const p=u.p[i];if(p.a>p.l){D.setXYZ(i,1,0,0);continue}any=1;p.a+=dt;const k=p.a/p.l;A.setXYZ(i,A.getX(i)+p.v.x*dt,A.getY(i)+p.v.y*dt,A.getZ(i)+p.v.z*dt);p.v.multiplyScalar(1-dt*.5);D.setXYZ(i,Math.min(k,1),p.s*(p.k?.5+k*2.2:1-k*.35),p.z)}o.visible=!!any;A.needsUpdate=D.needsUpdate=true;o.material.uniforms.h.value=innerHeight*1.1}}
@@ -38,7 +39,9 @@ export function fuelTotal(){return S.fuel[0]+S.fuel[1]+S.fuel[2]}
 export function mass(){return 3900+S.cargo+fuelTotal()*2.72}
 export function startEng(i){const e=S.eng[i];if(e.run||e.start>0)return;e.start=2.6}
 export function step(dt){ // bir kare
-  S.time+=dt;let n=Math.ceil(dt/.012);n=Math.min(n,8);for(let i=0;i<n;i++)sub(dt/n);derive();sync(dt)}
+  S.time+=dt;let n=Math.ceil(dt/.012);n=Math.min(n,8);for(let i=0;i<n;i++)sub(dt/n);derive();dust(dt);sync(dt)}
+let wasG=true;function dust(dt){const des=W.cur&&W.cur.id=='tuc',v=Math.hypot(S.vel.x,S.vel.z);if(S.onG){if(!wasG&&v>12)for(let k=0;k<26;k++)puff(k&1,1.1,1.5);if(des&&v>5&&Math.random()<dt*v*.9)puff(Math.random()<.5,.7+v*.012,2.4);if(des&&v<12)for(let i=0;i<2;i++)if(S.eng[i].run&&S.thr>.35&&Math.random()<dt*22*S.thr){V2.set(-2-Math.random()*3,GEAR.y+.1,(i?2.5:-2.5)+(Math.random()-.5)*2).applyQuaternion(S.q).add(S.pos);emit(2,V2,V3.set(-9-Math.random()*6,.5+Math.random(),(Math.random()-.5)*3).applyQuaternion(S.q),1.3,2.2)}}wasG=S.onG}
+function puff(l,s,life){V2.set(GEAR.x-.3-Math.random()*.8,GEAR.y+.15,(l?1:-1)*Math.abs(2.5)+(Math.random()-.5)*.5).applyQuaternion(S.q).add(S.pos);emit(2,V2,V3.set((Math.random()-.5)*2+S.vel.x*.12,.5+Math.random()*1.3,(Math.random()-.5)*2+S.vel.z*.12),s*(.7+Math.random()*.6),life*(.7+Math.random()*.5))}
 function engines(dt){const tk=S.tank;let th=0;S.thr+=(S.thrT-S.thr)*Math.min(1,dt*2.5);S.asym=0;
   S.eng.forEach((e,i)=>{if(e.start>0){e.start-=dt;e.rpm+=(260-e.rpm)*dt*2;if(e.start<1.2&&Math.random()<dt*9)emit(1,engPos(i,V2).add(V3.set(-1.5,-.5,0).applyQuaternion(S.q)),V3.set(-3,.6,Math.random()-.5).applyQuaternion(S.q),.7,1.4);if(e.start<=0){if(S.fuel[tk]>0&&!e.cut){e.run=true;e.rpm=700}}}
     if(e.run&&S.fuel[tk]<=0){e.dry=(e.dry||0)+dt;if(e.dry>2.2){e.run=false;e.dry=0}}else e.dry=0;
@@ -100,10 +103,10 @@ const D={
  g9:{name:['SAAT','CLOCK','UHR'],unit:['','',''],lab:['12',1,2,3,4,5,6,7,8,9,10,11,''],a0:0,a1:360,min:5}};
 export const ND=[];export let dialList=[];
 function cockpit(){const c=W.A.cockpit;C.g=c;P.g.add(c);c.visible=false;c.traverse(o=>{o.layers.set(1);if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
-  const f=n=>{let r;c.traverse(o=>{if(o.name=='G_'+n)r=o});return r};C.yl=f('YokeL');C.yr=f('YokeR');C.lv=[f('Lever0'),f('Lever1'),f('Lever2')];C.lv0=C.lv.map(l=>l&&l.rotation.z);
-  const pan=C.pan=new T.Group();pan.position.set(3.32,.33,0);pan.rotation.z=-.1745;P.g.add(pan);pan.visible=false;relabel();
-  C.lamp=new T.PointLight(0xffa860,.3,1.6,1.6);C.lamp.position.set(2.9,.62,0);C.lamp.layers.set(1);P.g.add(C.lamp);C.fill=new T.PointLight(0xbcd0ff,.55,3.4,1.2);C.fill.position.set(1.7,.9,0);C.fill.layers.set(1);P.g.add(C.fill);C.lamp.visible=C.fill.visible=false}
-export function relabel(){const pan=C.pan;if(!pan)return;pan.clear();ND.length=0;dialList=[];const tx={};const js=W.A.gauges.gauges;const cg=new T.CircleGeometry(1,40),ng=new T.BufferGeometry();
+  buildCockpit(c,C);
+  const pan=C.pan=new T.Group();pan.position.set(3.33,.215,0);pan.rotation.z=-.1745;P.g.add(pan);pan.visible=false;relabel();C.front(pan,W.A.gauges.gauges);
+  C.lamp=new T.PointLight(0xffa860,.3,1.6,1.6);C.lamp.position.set(2.9,.62,0);C.lamp.layers.set(1);P.g.add(C.lamp);C.fill=new T.PointLight(0xbcd0ff,.55,3.4,1.2);C.fill.position.set(1.7,.9,0);C.fill.layers.set(1);P.g.add(C.fill);C.fill.intensity=1.9;C.lamp.intensity=.55;C.lamp.position.set(2.75,.70,0);C.lamp.visible=C.fill.visible=false}
+export function relabel(){const pan=C.pan;if(!pan)return;const keep=pan.children.filter(o=>o.userData.keep);pan.clear();keep.forEach(o=>pan.add(o));ND.length=0;dialList=[];const tx={};const js=W.A.gauges.gauges;const cg=new T.CircleGeometry(1,40),ng=new T.BufferGeometry();
   const shape=(l,w,t)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,-t,w, 0,l*.82,w*.7, 0,l,0, 0,l*.82,-w*.7, 0,-t,-w],3));g.setIndex([0,2,1,0,3,2,0,4,3,0,1,2,0,2,3,0,3,4]);return g};
   const nm=new T.MeshBasicMaterial({color:0xf6e8bf}),om=new T.MeshBasicMaterial({color:0xe08a30});const nA=shape(.78,.05,.2),nB=shape(.5,.085,.15),hub=new T.CircleGeometry(.1,20);
   const mul={};js.forEach(([t,by,bz,r],i)=>{const k=t.slice(0,-4),y=bz,z=-by;const grp=new T.Group();grp.position.set(-.006,y,z);grp.scale.setScalar(r);pan.add(grp);const add=(g,m,x,ry=-Math.PI/2)=>{const o=new T.Mesh(g,m);o.rotation.y=ry;o.position.x=x;o.layers.set(1);grp.add(o);return o};
@@ -116,18 +119,18 @@ export function relabel(){const pan=C.pan;if(!pan)return;pan.clear();ND.length=0
   // cam yansıması
   pan.updateMatrixWorld(true)}
 const smo={};
-function gauges(){if(!C.pan||!C.pan.visible)return;const rd=Math.PI/180;
+function gauges(){if(!C.pan||!E.inner)return;const rd=Math.PI/180;
   ND.forEach((x,i)=>{if(x.k=='hor'){x.o.rotation.set(0,0,0);x.o.rotation.order='YXZ';x.o.rotation.y=-Math.PI/2;x.o.rotation.z=S.bank;x.t.offset.y=clamp(S.pitch*.9,-.4,.4);return}if(x.k=='hdg'){x.t.offset.x=S.hdg/360-.125;return}
     const e=S.eng[x.n&1];let f=0;switch(x.k){case'g0':f=S.ias/MPH/240;break;case'g1':{const ft=S.alt/FT;f=(ft/1000)%1;x.b.rotation.x=ft/10000*Math.PI*2;break}case'g3':f=.5+clamp(S.vs/FT*60/4000,-.5,.5);break;case'g4':f=(e.rpm/100-5)/20;break;case'g5':f=S.fuel[x.n]/80;break;case'g6':f=(e.temp-50)/200;break;case'g7':f=e.oil/100;break;case'g8':f=e.run?.08+S.thr*.62:.5;break;case'g9':{const h=(S.clock||7.2)+S.time/3600;f=h%1;x.b.rotation.x=(h%12)/12*Math.PI*2;break}}
     f=clamp(f,-.02,1.02);if(x.k!='g1'&&x.k!='g9'){x.v+=(f-x.v)*.18;f=x.v+(e.run?Math.sin(S.time*40+i)*.002:0)}x.a.rotation.x=(x.d.a0+(x.d.a1-x.d.a0)*f)*rd});
-  C.yl.rotation.z=-S.inP*.10;C.yr.rotation.z=-S.inP*.10;const ry=S.inR*.7;for(const y of[C.yl,C.yr]){y.rotation.x=ry*.5;}
-  if(C.lv[0]){C.lv[0].rotation.z=C.lv0[0]-.5*S.thr+.25;C.lv[2].rotation.z=C.lv0[2]-.45*S.mix+.3}}
-export function inside(on){E.setInner(on);C.g.visible=C.pan.visible=C.lamp.visible=C.fill.visible=on;P.shell.visible=!on}
+  for(const y of[C.yl,C.yr])y.rotation.z=-S.inP*.085;for(const w of C.wh)w.rotation.x=S.inR*1.1;C.lv[0].rotation.z=.44-1.04*S.thr;C.lv[1].rotation.z=.30-.72*S.thr;C.lv[2].rotation.z=.45-.95*(S.mix-.6)/.4;C.trim.rotation.z=S.time*0+(S.trim||0)*9-S.inP*.25}
+let lastIn=null;export function inside(on){E.setInner(on);C.g.visible=C.pan.visible=true;C.lamp.visible=C.fill.visible=on;P.shell.visible=!on;P.shellIn.visible=on;if(C.caster)C.caster.visible=on;
+  const n=P.g.children.length;if(lastIn!==on+'|'+n){lastIn=on+'|'+n;const l=on?1:0,set=o=>o.traverse(x=>{if(!x.isLight)x.layers.set(l)});set(C.g);set(C.pan);for(const c of P.g.children)if(c.userData.yaw!=null)set(c)}}
 // ---- kameralar ----
 export const CAM={mode:'chase',yaw:0,pit:0,d:19,p:v(),l:v(),init:true,zoom:1};
-const sm=v(),EY=new T.Vector3(2.36,.76,-.4);
-export function flightCam(dt,cam,shake){E.POST.dof.value=0;const g=P.g;
-  if(CAM.mode=='cockpit'){inside(true);E.setNear(.6);const yaw=-CAM.yaw,pt=CAM.pit-.10;cam.fov=62;V1.copy(EY);if(shake){V1.y+=Math.sin(S.time*31)*.0006*shake+(S.turb?Math.sin(S.time*9)*.004*S.turb*shake:0)}V1.applyQuaternion(g.quaternion).add(g.position);cam.position.copy(V1);Q1.setFromEuler(new T.Euler(pt,yaw-Math.PI/2,0,'YXZ'));cam.quaternion.copy(g.quaternion).multiply(Q1);return}
+const sm=v(),EY=new T.Vector3(2.16,.80,-.36);
+export function flightCam(dt,cam,shake){for(const c of P.g.children)if(c.userData.pilot)c.visible=CAM.mode!='cockpit';E.POST.dof.value=0;const g=P.g;
+  if(CAM.mode=='cockpit'){inside(true);E.setNear(.6);const yaw=-CAM.yaw,pt=CAM.pit-.20;cam.fov=68;V1.copy(EY);if(shake){V1.y+=Math.sin(S.time*31)*.0006*shake+(S.turb?Math.sin(S.time*9)*.004*S.turb*shake:0)}V1.applyQuaternion(g.quaternion).add(g.position);cam.position.copy(V1);Q1.setFromEuler(new T.Euler(pt,yaw-Math.PI/2,0,'YXZ'));cam.quaternion.copy(g.quaternion).multiply(Q1);return}
   inside(false);E.setNear(.5);cam.fov=46;V1.set(1,0,0).applyQuaternion(g.quaternion);const hd=Math.atan2(-V1.z,V1.x),D=CAM.d*CAM.zoom;
   const a=hd+Math.PI-CAM.yaw,p=clamp(.16+CAM.pit,-.25,1.3);V2.set(Math.cos(a)*Math.cos(p)*D,Math.sin(p)*D+.6,-Math.sin(a)*Math.cos(p)*D);V2.add(g.position).addScaledVector(V3.copy(S.vel).multiplyScalar(-.022),1);
   const gy=W.groundY(V2.x,V2.z)+.8;if(V2.y<gy)V2.y=gy;if(CAM.init){CAM.p.copy(V2).sub(g.position);CAM.init=false}const rel=V2.sub(g.position);CAM.p.lerp(rel,1-Math.exp(-dt*4.5));cam.position.copy(g.position).add(CAM.p);if(shake&&S.turb)cam.position.y+=Math.sin(S.time*8)*.08*S.turb*shake;
